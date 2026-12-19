@@ -53,7 +53,7 @@
 <div id="minimap" class="glass"><canvas id="map" width="142" height="142"></canvas></div>
 </div>
 <div class="mobile"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button><button class="wide" data-key="e">ACTION</button><button class="wide" id="mobileFP">1ST PERSON</button><button class="wide" id="mobileAim">AIM</button><button class="wide" data-key="f">FIRE</button><button class="wide" data-key=" ">DODGE</button></div>
-<div id="start"><div class="start-card"><div class="eyebrow">AURELIS, 2091</div><div class="hero">SHATTER<br><span>WIRE.</span></div><p class="intro">Alex Veyne survived Operation SHATTERWIRE with a data core Helix will kill to recover. Aurelis is raining, the city is watching, and your name is about to be erased.</p><div class="start-row"><button class="btn" id="play">ENTER AURELIS&nbsp; ↗</button><div class="secondary">Install to your home screen · plays fully offline<br>Saves stay in this browser</div></div><div class="copyright-note"><b>© 2026 SHATTERWIRE · All rights reserved.</b><br>Original project. Please do not copy, repost, or reuse its code, story, branding, or assets without permission.</div></div></div>
+<div id="start"><div class="start-card"><div class="eyebrow">AURELIS, 2091</div><div class="hero">SHATTER<br><span>WIRE.</span></div><p class="intro">Alex Veyne survived Operation SHATTERWIRE with a data core Helix will kill to recover. Aurelis is raining, the city is watching, and your name is about to be erased.</p><div class="start-row"><button class="btn" id="play">ENTER AURELIS&nbsp; ↗</button><button class="btn" id="install" style="display:none">DOWNLOAD / INSTALL&nbsp; ↓</button><div class="secondary">Once downloaded, play fully offline<br>On iPhone/iPad: Share → Add to Home Screen</div></div><div class="copyright-note"><b>© 2026 SHATTERWIRE · All rights reserved.</b><br>Original project. Please do not copy, repost, or reuse its code, story, branding, or assets without permission.</div></div></div>
 <script>window.NDXP={jk:[0x262f45,0x4a1f2e,0x1f4a38,0x5a4a28,0x2a2a2e,0x6a2a2a,0x1f4f66,0x7a7a88],tr:[0x3b4636,0x2b3a4a,0x4a3f2b,0x1e1e24,0x5c4a3a,0x3d3d4a,0x233a33,0x6b5a4a],eye:[0x2b1d14,0x3b7a57,0x2f6fb3,0x8a8f99,0x9a6a3a,0x36d9e8],acc:[0x36d9e8,0xff4d6d,0xffd166,0x6ee7b7,0xb388ff,0xffffff],bld:[.94,1,1.08],ht:[.95,1,1.06]};
 
 /* Embedded assets: sound effects and voice callouts are Kenney (kenney.nl) CC0 packs; vehicle meshes are the project creator's models, simplified. */
@@ -1092,4 +1092,21 @@ function boot(){try{init()}catch(e){console.error(e);showErr((e&&e.message||e)+(
 const SRC=['three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'];
 (function load(n){if(window.THREE)return boot();if(n>=SRC.length)return showErr('Could not download the 3D library (Three.js). Check your internet connection.');const s=document.createElement('script');s.src=SRC[n];s.onload=()=>window.THREE?boot():load(n+1);s.onerror=()=>load(n+1);document.head.appendChild(s)})(0);
 })();
-</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+let installPrompt=null;
+const installButton=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  installPrompt=e;
+  if(installButton)installButton.style.display='inline-block';
+});
+if(installButton)installButton.addEventListener('click',async()=>{
+  if(!installPrompt)return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+  installButton.style.display='none';
+});
+addEventListener('appinstalled',()=>{if(installButton)installButton.style.display='none'});
+</script></body></html>
